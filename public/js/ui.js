@@ -101,3 +101,48 @@ export function download(filename, content, type = 'text/plain') {
 export const slug = (s) => String(s || 'layout').trim().replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'layout';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/**
+ * In-app replacement for window.prompt() (which Electron does not support).
+ * Resolves to the entered text, or null when cancelled.
+ */
+export function ask(message, defaultValue = '', { okLabel = 'OK', placeholder = '', allowEmpty = false } = {}) {
+  return new Promise((resolve) => {
+    let result = null;
+    const { el, close } = openDialog(`
+      <form class="dlg" method="dialog">
+        <div class="dlg-body" style="padding-top:16px">
+          <label style="display:flex;flex-direction:column;gap:8px"><span>${esc(message)}</span>
+            <input name="v" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>
+        </div>
+        <div class="dlg-foot"><button type="button" data-close>Cancel</button><button class="primary" type="submit">${esc(okLabel)}</button></div>
+      </form>`, { onClose: () => resolve(result) });
+    el.style.width = 'min(460px, 94vw)';
+    const input = el.querySelector('input');
+    input.focus();
+    input.select();
+    el.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v && !allowEmpty) { input.focus(); return; }
+      result = v;
+      close();
+    });
+  });
+}
+
+/** In-app confirm. Resolves true/false. */
+export function confirmBox(message, { okLabel = 'OK', danger = false } = {}) {
+  return new Promise((resolve) => {
+    let result = false;
+    const { el, close } = openDialog(`
+      <div class="dlg">
+        <div class="dlg-body" style="padding-top:16px"><p style="margin:0">${esc(message)}</p></div>
+        <div class="dlg-foot"><button data-close>Cancel</button><button class="${danger ? 'danger' : 'primary'}" id="ok">${esc(okLabel)}</button></div>
+      </div>`, { onClose: () => resolve(result) });
+    el.style.width = 'min(460px, 94vw)';
+    const ok = el.querySelector('#ok');
+    ok.focus();
+    ok.addEventListener('click', () => { result = true; close(); });
+  });
+}

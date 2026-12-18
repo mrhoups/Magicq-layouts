@@ -18,6 +18,8 @@ export const DEFAULT_SETTINGS = {
   showFolder: '',
   // Optional: a patch CSV to watch; the app offers to re-sync when it changes.
   watchPatchFile: '',
+  // Serve the app to tablets on the network (undefined = the launcher's default).
+  shareOnNetwork: undefined,
 };
 
 export class Store {
@@ -103,9 +105,10 @@ export class Store {
     const s = next || {};
     this.settings = {
       ...this.settings,
-      ...pick(s, ['showFolder', 'watchPatchFile']),
+      ...pick(s, ['showFolder', 'watchPatchFile', 'shareOnNetwork']),
       magicq: { ...this.settings.magicq, ...pick(s.magicq || {}, ['enabled', 'host', 'protocol', 'port']) },
     };
+    if (this.settings.shareOnNetwork !== undefined) this.settings.shareOnNetwork = !!this.settings.shareOnNetwork;
     this.settings.magicq.enabled = !!this.settings.magicq.enabled;
     this.settings.magicq.host = String(this.settings.magicq.host || '').trim();
     this.settings.magicq.port = parseInt(this.settings.magicq.port, 10) || 0;

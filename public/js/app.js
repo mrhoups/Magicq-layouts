@@ -5,7 +5,7 @@ import { api } from './api.js';
 import { initCanvas, render, renderFixtures, renderAnnotations, showLayout, fit, zoomBy } from './canvas.js';
 import { initLeftPanel, initRightPanel, renderPatchList, renderIssues, renderLegend, renderRightPanel, removeSelected } from './panels.js';
 import { importFromFile, importDialog, settingsDialog, exportDialog, patchFileChanged } from './dialogs.js';
-import { toast, menu, pickFile, readText, esc } from './ui.js';
+import { toast, menu, pickFile, readText, esc, ask, confirmBox } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
 const LABELS = ['id', 'dmx', 'both', 'name', 'type'];
@@ -106,7 +106,7 @@ async function openProject(id) {
 }
 
 async function newProject(data = {}) {
-  const name = data.name || prompt('Name of the new show:', 'New show');
+  const name = data.name || await ask('Name of the new show:', 'New show', { okLabel: 'Create' });
   if (!name) { renderTopbar(); return; }
   const p = await api.createProject({ ...data, name });
   await refreshProjects();
@@ -117,7 +117,7 @@ function projectMenu(anchor) {
   menu(anchor, [
     { label: 'New show…', action: () => newProject() },
     { label: 'Rename show…', action: async () => {
-      const name = prompt('Show name:', S.project.name);
+      const name = await ask('Show name:', S.project.name, { okLabel: 'Rename' });
       if (!name) return;
       mutate((p) => { p.name = name; });
       await saveNow(); await refreshProjects(); renderTopbar();
@@ -134,7 +134,7 @@ function projectMenu(anchor) {
     } },
     '-',
     { label: 'Delete this show…', danger: true, action: async () => {
-      if (!confirm(`Delete “${S.project.name}” and all its layouts? This cannot be undone.`)) return;
+      if (!(await confirmBox(`Delete “${S.project.name}” and all its layouts? This cannot be undone.`, { okLabel: 'Delete show', danger: true }))) return;
       await api.deleteProject(S.project.id);
       S.project = null;
       await refreshProjects();
@@ -153,11 +153,11 @@ function wireTopbar() {
   $('#btnProjectMenu').addEventListener('click', (e) => projectMenu(e.currentTarget));
 
   const tabs = $('#layoutTabs');
-  tabs.addEventListener('click', (e) => {
+  tabs.addEventListener('click', async (e) => {
     const id = e.target.closest('[data-layout]')?.dataset.layout;
     if (!id) return;
     if (id === '__add') {
-      const name = prompt('Layout name (e.g. "FOH truss", "Floor", "LED wall"):', `Layout ${S.project.layouts.length + 1}`);
+      const name = await ask('Layout name (e.g. "FOH truss", "Floor", "LED wall"):', `Layout ${S.project.layouts.length + 1}`, { okLabel: 'Add layout' });
       if (!name) return;
       const cur = layout();
       const nl = { id: Math.random().toString(36).slice(2, 10), name, items: [], annotations: [], fixtureSize: cur?.fixtureSize || 0.5, gridSize: cur?.gridSize || 0.5, snap: true, height: 6, background: null };
@@ -167,11 +167,11 @@ function wireTopbar() {
     S.editSel.clear();
     emit('layout');
   });
-  tabs.addEventListener('dblclick', (e) => {
+  tabs.addEventListener('dblclick', async (e) => {
     const id = e.target.closest('[data-layout]')?.dataset.layout;
     const l = S.project.layouts.find((x) => x.id === id);
     if (!l) return;
-    const name = prompt('Rename layout:', l.name);
+    const name = await ask('Rename layout:', l.name, { okLabel: 'Rename' });
     if (name) mutate(() => { l.name = name; });
   });
 
@@ -213,13 +213,7 @@ function wireKeyboard() {
     if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
     if (mod && k === 's') { e.preventDefault(); saveNow().then(() => toast('Saved', 'ok')); return; }
-    if (mod && k === 'a') {
-      e.preventDefault();
-      const l = layout();
-      if (S.mode === 'operate') live.set(l.items.map((i) => i.headNo).sort((a, b) => a - b));
-      else { S.editSel = new Set([...l.items.map((i) => 'h:' + i.headNo), ...l.annotations.map((a) => 'a:' + a.id)]); emit('selection'); }
-      return;
-    }
+    if (mod && k === 'a') { e.preventDefault(); selectAll(); return; }
     if (mod) return;
     switch (k) {
       case 'e': return setMode('edit');
@@ -248,6 +242,33 @@ function wireKeyboard() {
     }
   });
 }
+
+function selectAll() {
+  const l = layout();
+  if (!l) return;
+  if (S.mode === 'operate') live.set(l.items.map((i) => i.headNo).sort((a, b) => a - b));
+  else { S.editSel = new Set([...l.items.map((i) => 'h:' + i.headNo), ...l.annotations.map((a) => 'a:' + a.id)]); emit('selection'); }
+}
+
+// Actions the desktop app's native menus call (see desktop/main.js).
+window.mql = {
+  action(name) {
+    if (document.querySelector('dialog[open]') && !['refreshInfo'].includes(name)) return;
+    switch (name) {
+      case 'newShow': return newProject();
+      case 'import': return importFromFile();
+      case 'export': return exportDialog();
+      case 'settings': return settingsDialog();
+      case 'undo': return undo();
+      case 'redo': return redo();
+      case 'selectAll': return selectAll();
+      case 'fit': return fit();
+      case 'modeEdit': return setMode('edit');
+      case 'modeOperate': return setMode('operate');
+      case 'refreshInfo': return api.info().then((i) => { S.info = i; emit('settings'); }).catch(() => {});
+    }
+  },
+};
 
 function nudge(dx, dy) {
   const l = layout();

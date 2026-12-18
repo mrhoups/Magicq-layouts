@@ -5,6 +5,7 @@ import { S, layout, head, mutate, beginGesture, emit, live, symbolFor, typeColou
 import { formatDmx } from '/shared/patch.js';
 import { universeColour, typeKey } from '/shared/fixtures.js';
 import { symbolMarkup, ringMarkup, halfExtents, BOX } from './symbols.js';
+import { ask } from './ui.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -485,17 +486,18 @@ function onCancel(e) {
 let annSeq = 0;
 const newId = () => Date.now().toString(36) + (annSeq++).toString(36);
 
-function finishDraw(g, e) {
+async function finishDraw(g, e) {
   const end = { x: snapVal(g.cur.x, e), y: snapVal(g.cur.y, e) };
   if (g.tool === 'text') {
-    const text = prompt('Text label:');
+    const text = await ask('Text label:', '', { okLabel: 'Add text' });
     if (!text) return;
     mutate((p) => { layout().annotations.push({ id: newId(), kind: 'text', x: round(g.start.x), y: round(g.start.y), text, size: 0.5 }); });
     return;
   }
   if (g.tool === 'truss') {
     if (Math.hypot(end.x - g.start.x, end.y - g.start.y) < 0.3) return;
-    const label = prompt('Truss / pipe name (optional), e.g. "LX1":', '') ?? '';
+    const label = await ask('Truss / pipe name (optional):', '', { okLabel: 'Add truss', placeholder: 'e.g. LX1', allowEmpty: true });
+    if (label === null) return;
     const id = newId();
     mutate(() => { layout().annotations.push({ id, kind: 'truss', x1: round(g.start.x), y1: round(g.start.y), x2: round(end.x), y2: round(end.y), label, width: 0.3 }); });
     S.editSel = new Set(['a:' + id]);
@@ -505,7 +507,8 @@ function finishDraw(g, e) {
   if (g.tool === 'rect') {
     const w = Math.abs(end.x - g.start.x), h = Math.abs(end.y - g.start.y);
     if (w < 0.3 || h < 0.3) return;
-    const label = prompt('Area label (optional), e.g. "Stage":', '') ?? '';
+    const label = await ask('Area label (optional):', '', { okLabel: 'Add area', placeholder: 'e.g. Stage', allowEmpty: true });
+    if (label === null) return;
     mutate(() => { layout().annotations.push({ id: newId(), kind: 'rect', x: round(Math.min(end.x, g.start.x)), y: round(Math.min(end.y, g.start.y)), w: round(w), h: round(h), label }); });
   }
 }
@@ -522,14 +525,14 @@ function onWheel(e) {
   }
 }
 
-function onDblClick(e) {
+async function onDblClick(e) {
   if (S.mode !== 'edit') return;
   const annEl = e.target.closest?.('.ann');
   if (!annEl) return;
   const a = layout().annotations.find((x) => x.id === annEl.dataset.a);
   if (!a) return;
   const key = a.kind === 'text' ? 'text' : 'label';
-  const val = prompt(a.kind === 'text' ? 'Text:' : 'Label:', a[key] || '');
+  const val = await ask(a.kind === 'text' ? 'Text:' : 'Label:', a[key] || '', { allowEmpty: a.kind !== 'text' });
   if (val === null) return;
   mutate(() => { a[key] = val; });
 }

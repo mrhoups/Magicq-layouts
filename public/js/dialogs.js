@@ -139,7 +139,10 @@ export function settingsDialog() {
         <label class="field"><span>Watch patch CSV</span><input id="sWatch" placeholder="/path/to/show/patch-export.csv" value="${esc(s.watchPatchFile || '')}"></label>
         <small class="muted">When this file changes (re-export from MagicQ), you'll be offered a re-sync. Heads keep their layout positions.</small>
 
-        ${urls.length ? `<h2>Open on a tablet</h2><div class="note">${urls.map((u) => `<b>${esc(u)}</b>`).join('<br>')}<br>Same network as this computer. Add it to the home screen for a full-screen app.</div>` : ''}
+        <h2>Tablets and other computers</h2>
+        ${S.info?.canChangeSharing !== false ? `<label class="field"><span>Share on network</span><label class="check"><input type="checkbox" id="sShare" ${S.info?.shared ? 'checked' : ''}> Let tablets on this network open MagicQ Layouts</label></label>
+        <small class="muted">Anyone on the network can then open the app and send selection commands to MagicQ. Keep it off on untrusted networks.</small>` : ''}
+        ${urls.length ? `<div class="note">${urls.map((u) => `<b>${esc(u)}</b>`).join('<br>')}<br>Open this on a tablet on the same network. Add it to the home screen for a full-screen app.</div>` : ''}
       </div>
       <div class="dlg-foot"><button data-close>Cancel</button><button class="primary" id="sSave">Save</button></div>
     </div>`);
@@ -164,11 +167,16 @@ export function settingsDialog() {
     magicq: { enabled: el.querySelector('#sEnabled').checked, host: el.querySelector('#sHost').value.trim(), protocol: proto.value, port: +port.value },
     showFolder: el.querySelector('#sShow').value.trim(),
     watchPatchFile: el.querySelector('#sWatch').value.trim(),
+    ...(el.querySelector('#sShare') ? { shareOnNetwork: el.querySelector('#sShare').checked } : {}),
   });
   const save = async () => {
     S.settings = await api.saveSettings(collect());
     setPref('dmxFormat', el.querySelector('#sDmx').value);
     setPref('colorBy', el.querySelector('#sColour').value);
+    // The server may re-bind when sharing changes; give it a moment, then refresh the URLs.
+    for (let i = 0; i < 10; i++) {
+      try { await new Promise((r) => setTimeout(r, i ? 300 : 150)); S.info = await api.info(); break; } catch { /* re-binding */ }
+    }
     emit('settings');
   };
 

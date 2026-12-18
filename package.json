@@ -3,14 +3,124 @@
   "version": "0.1.0",
   "description": "Companion app for ChamSys MagicQ: build plot views from the console patch, show DMX address or fixture ID, and select fixtures on MagicQ from the layout.",
   "type": "module",
-  "main": "server/index.js",
-  "bin": { "magicq-layouts": "server/index.js" },
+  "main": "desktop/main.js",
+  "bin": {
+    "magicq-layouts": "server/index.js"
+  },
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "desktop": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
   },
-  "engines": { "node": ">=18" },
-  "keywords": ["chamsys", "magicq", "lighting", "dmx", "plot", "layout", "osc"],
-  "license": "MIT"
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "chamsys",
+    "magicq",
+    "lighting",
+    "dmx",
+    "plot",
+    "layout",
+    "osc"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "MagicQ Layouts",
+  "author": {
+    "name": "mrhoups"
+  },
+  "homepage": "https://github.com/mrhoups/magicq-layouts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrhoups/magicq-layouts.git"
+  },
+  "build": {
+    "appId": "io.github.mrhoups.magicqlayouts",
+    "productName": "MagicQ Layouts",
+    "copyright": "Copyright \u00a9 2026 mrhoups",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "server/**",
+      "shared/**",
+      "public/**",
+      "build/icon.png",
+      "package.json",
+      "!**/*.test.js"
+    ],
+    "artifactName": "MagicQ-Layouts-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "MagicQ Layouts ${version}"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MagicQ-Layouts-Setup-${version}-${arch}.${ext}",
+      "shortcutName": "MagicQ Layouts"
+    },
+    "portable": {
+      "artifactName": "MagicQ-Layouts-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "mrhoups <mrhoups@users.noreply.github.com>",
+      "synopsis": "Plot views and fixture selection for ChamSys MagicQ"
+    }
+  }
 }

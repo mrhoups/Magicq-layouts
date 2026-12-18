@@ -6,7 +6,7 @@ import { SYMBOLS, typeKey } from '/shared/fixtures.js';
 import { cmd } from '/shared/commands.js';
 import { placeHeads, viewCentre, hover, renderFixtures, itemsOnTruss } from './canvas.js';
 import * as arrange from './arrange.js';
-import { toast, pickImage } from './ui.js';
+import { toast, pickImage, ask, confirmBox } from './ui.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -405,7 +405,7 @@ function operateHTML() {
   <p class="muted" style="margin:0">${l.items.length} heads on “${esc(l.name)}”. Tap a truss to select everything hanging on it, in order.</p>`;
 }
 
-function onRightClick(e) {
+async function onRightClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const [act, arg, arg2] = btn.dataset.act.split(':');
@@ -432,7 +432,7 @@ function onRightClick(e) {
   if (act === 'group') return sendCommands(cmd.selectGroup(+$('#groupNo').value || 1));
   if (act === 'set') {
     if (arg === 'save') {
-      const name = prompt('Name this selection:', `${l.name} ${S.liveSel.length} heads`);
+      const name = await ask('Name this selection:', `${l.name} ${S.liveSel.length} heads`, { okLabel: 'Save' });
       if (!name) return;
       mutate((p) => { (p.sets ||= []).push({ id: Date.now().toString(36), name, heads: [...S.liveSel] }); });
     } else if (arg === 'recall') {
@@ -481,7 +481,7 @@ function onRightClick(e) {
         emit('layout');
       } else if (arg === 'del') {
         if (S.project.layouts.length < 2) return toast('A show needs at least one layout');
-        if (!confirm(`Delete layout “${l.name}”? (Undo can bring it back.)`)) return;
+        if (!(await confirmBox(`Delete layout “${l.name}”? Undo can bring it back.`, { okLabel: 'Delete layout', danger: true }))) return;
         mutate((p) => { p.layouts = p.layouts.filter((x) => x.id !== l.id); });
         S.layoutId = S.project.layouts[0].id;
         emit('layout');

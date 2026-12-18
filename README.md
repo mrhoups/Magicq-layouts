@@ -58,6 +58,22 @@ Requires Node.js 18 or newer. No `npm install` is needed.
 | `HOST` | `0.0.0.0` | Use `127.0.0.1` to keep it to this computer only |
 | `MQL_DATA` | `./data` | Where shows and settings are stored (JSON files) |
 
+## Desktop app (Windows 11, macOS, Linux)
+
+The same app is also packaged as a standalone desktop app with Electron. It runs the server inside the app and stores shows in your user data folder.
+
+```bash
+npm install          # once: installs Electron and electron-builder (dev only)
+npm run desktop      # run the desktop app from source
+npm run dist:mac     # build .dmg/.zip (Apple Silicon + Intel)
+npm run dist:win     # build the installer (x64 + ARM64) and a portable .exe
+npm run dist:linux   # build .AppImage and .deb
+```
+
+Builds land in `dist/`. Notes:
+- **Tablets:** the desktop app keeps tablet access off by default. Turn it on from **Network → Share on Network** or in Settings. The command-line server (`npm start`) shares by default, as before.
+- **Unsigned builds:** macOS asks you to right-click → Open on first launch, and Windows SmartScreen shows "More info → Run anyway". Code signing needs an Apple Developer ID and a Windows signing certificate.
+
 ## Setting up MagicQ
 
 ### 1. Export the patch
