@@ -1,0 +1,39 @@
+Head No,Head Name,Manufacturer,Head Type,Mode,DMX,Chans,Gel,X Pos,Y Pos,Z Pos
+1,Front wash,Generic,Generic_Dimmer,1 chan,2-001,1,L202,-5.50,7.00,-1.50
+2,Front wash,Generic,Generic_Dimmer,1 chan,2-002,1,L201,-4.50,7.00,-1.50
+3,Front wash,Generic,Generic_Dimmer,1 chan,2-003,1,L202,-3.50,7.00,-1.50
+4,Front wash,Generic,Generic_Dimmer,1 chan,2-004,1,L201,-2.50,7.00,-1.50
+5,Front wash,Generic,Generic_Dimmer,1 chan,2-005,1,L202,-1.50,7.00,-1.50
+6,Front wash,Generic,Generic_Dimmer,1 chan,2-006,1,L201,-0.50,7.00,-1.50
+7,Front wash,Generic,Generic_Dimmer,1 chan,2-007,1,L202,0.50,7.00,-1.50
+8,Front wash,Generic,Generic_Dimmer,1 chan,2-008,1,L201,1.50,7.00,-1.50
+9,Front wash,Generic,Generic_Dimmer,1 chan,2-009,1,L202,2.50,7.00,-1.50
+10,Front wash,Generic,Generic_Dimmer,1 chan,2-010,1,L201,3.50,7.00,-1.50
+11,Front wash,Generic,Generic_Dimmer,1 chan,2-011,1,L202,4.50,7.00,-1.50
+12,Front wash,Generic,Generic_Dimmer,1 chan,2-012,1,L201,5.50,7.00,-1.50
+101,Mid wash,Martin,MAC Aura XB,Standard,1-001,14,,-5.25,7.00,1.00
+102,Mid wash,Martin,MAC Aura XB,Standard,1-015,14,,-3.75,7.00,1.00
+103,Mid wash,Martin,MAC Aura XB,Standard,1-029,14,,-2.25,7.00,1.00
+104,Mid wash,Martin,MAC Aura XB,Standard,1-043,14,,-0.75,7.00,1.00
+105,Mid wash,Martin,MAC Aura XB,Standard,1-057,14,,0.75,7.00,1.00
+106,Mid wash,Martin,MAC Aura XB,Standard,1-071,14,,2.25,7.00,1.00
+107,Mid wash,Martin,MAC Aura XB,Standard,1-085,14,,3.75,7.00,1.00
+108,Mid wash,Martin,MAC Aura XB,Standard,1-099,14,,5.25,7.00,1.00
+401,Strobe,Martin,Atomic 3000 LED,4 chan,3-001,4,,-6.00,7.00,2.50
+402,Strobe,Martin,Atomic 3000 LED,4 chan,3-005,4,,-2.00,7.00,2.50
+403,Strobe,Martin,Atomic 3000 LED,4 chan,3-009,4,,2.00,7.00,2.50
+404,Strobe,Martin,Atomic 3000 LED,4 chan,3-013,4,,6.00,7.00,2.50
+201,Back spot,Robe,BMFL Spot,Mode 1,1-120,34,,-5.00,7.00,4.00
+202,Back spot,Robe,BMFL Spot,Mode 1,1-154,34,,-3.00,7.00,4.00
+203,Back spot,Robe,BMFL Spot,Mode 1,1-188,34,,-1.00,7.00,4.00
+204,Back spot,Robe,BMFL Spot,Mode 1,1-222,34,,1.00,7.00,4.00
+205,Back spot,Robe,BMFL Spot,Mode 1,1-256,34,,3.00,7.00,4.00
+206,Back spot,Robe,BMFL Spot,Mode 1,1-290,34,,5.00,7.00,4.00
+301,Floor bar,GLP,X4 Bar 20,Mode 9,1-330,22,,-4.50,0.00,5.00
+302,Floor bar,GLP,X4 Bar 20,Mode 9,1-352,22,,-1.50,0.00,5.00
+303,Floor bar,GLP,X4 Bar 20,Mode 9,1-374,22,,1.50,0.00,5.00
+304,Floor bar,GLP,X4 Bar 20,Mode 9,1-396,22,,4.50,0.00,5.00
+451,Audience blinder,Generic,Blinder 4 Lite,4 chan,3-020,4,,-7.00,7.00,-1.50
+452,Audience blinder,Generic,Blinder 4 Lite,4 chan,3-024,4,,7.00,7.00,-1.50
+501,Hazer,MDG,Atmosphere Hazer,2 chan,3-040,2,,-7.00,0.00,5.50
+502,Hazer,MDG,Atmosphere Hazer,2 chan,3-042,2,,7.00,0.00,5.50

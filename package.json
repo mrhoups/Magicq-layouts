@@ -1,0 +1,16 @@
+{
+  "name": "magicq-layouts",
+  "version": "0.1.0",
+  "description": "Companion app for ChamSys MagicQ: build plot views from the console patch, show DMX address or fixture ID, and select fixtures on MagicQ from the layout.",
+  "type": "module",
+  "main": "server/index.js",
+  "bin": { "magicq-layouts": "server/index.js" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["chamsys", "magicq", "lighting", "dmx", "plot", "layout", "osc"],
+  "license": "MIT"
+}
