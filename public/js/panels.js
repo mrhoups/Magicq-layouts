@@ -1,6 +1,6 @@
 // Left panel (patch list, checks, legend) and right panel (edit inspector / operate controls).
 
-import { S, layout, head, mutate, emit, live, setPref, placedSet, symbolFor, sendCommands } from './state.js';
+import { S, layout, head, mutate, emit, live, setPref, placedSet, symbolFor, sendCommands, nextPageColour, pageColour, PAGE_COLOURS } from './state.js';
 import { formatDmx, findDmxConflicts, findDuplicateHeadNos } from '/shared/patch.js';
 import { SYMBOLS, typeKey } from '/shared/fixtures.js';
 import { cmd } from '/shared/commands.js';
@@ -319,6 +319,8 @@ function editHTML() {
   const bg = l.background;
   html += `<div class="card"><h3>Layout</h3>
     <label class="muted">Name<input data-field="layout.name" value="${esc(l.name)}"></label>
+    <div class="muted" style="font-size:12px">Page colour</div>
+    ${swatchesHTML(pageColour(l), 'colour')}
     <div class="grid3">
       <label class="muted">Fixture m<input type="number" step="0.05" min="0.1" data-field="layout.fixtureSize" value="${l.fixtureSize}"></label>
       <label class="muted">Grid m<input type="number" step="0.05" min="0.05" data-field="layout.gridSize" value="${l.gridSize}"></label>
@@ -339,6 +341,10 @@ function editHTML() {
     <p class="muted" style="margin:0">${l.items.length} heads on this layout. Top of the page is upstage; CL is centre line.</p>
   </div>`;
   return html;
+}
+
+export function swatchesHTML(current, act) {
+  return `<div class="swatches" role="radiogroup" aria-label="Page colour">${PAGE_COLOURS.map((c) => `<button type="button" class="swatch${c === current ? ' on' : ''}" data-act="${act}:${c}" style="--c:${c}" role="radio" aria-checked="${c === current}" title="${c}"></button>`).join('')}</div>`;
 }
 
 function symbolSelect(items) {
@@ -444,6 +450,8 @@ async function onRightClick(e) {
     return;
   }
 
+  if (act === 'colour') return mutate(() => { l.colour = arg; });
+
   // ---- edit actions
   const items = selectedItems();
   const num = (id, d) => { const v = parseFloat($('#' + id)?.value); return Number.isFinite(v) && v > 0 ? v : d; };
@@ -476,6 +484,7 @@ async function onRightClick(e) {
         const copy = JSON.parse(JSON.stringify(l));
         copy.id = Math.random().toString(36).slice(2, 10);
         copy.name = l.name + ' copy';
+        copy.colour = nextPageColour();
         mutate((p) => { p.layouts.push(copy); });
         S.layoutId = copy.id;
         emit('layout');

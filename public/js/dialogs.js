@@ -1,6 +1,6 @@
 // Import, settings and export dialogs.
 
-import { S, layout, mutate, emit, reindex, setPref } from './state.js';
+import { S, layout, mutate, emit, reindex, setPref, nextPageColour, PAGE_COLOURS } from './state.js';
 import { api } from './api.js';
 import { parsePatchCSV, diffPatch, FIELDS, DMX_FORMATS, formatDmx } from '/shared/patch.js';
 import { buildGrid, gridToCSV, buildVisCSV, buildPatchListCSV } from '/shared/exporters.js';
@@ -89,9 +89,10 @@ export function importDialog(text, filename = 'patch.csv') {
         const items = heads.filter((h) => h.pos).map((h) => ({ headNo: h.headNo, x: Math.round(h.pos.x * 100) / 100, y: Math.round((flip ? h.pos.z : -h.pos.z) * 100) / 100, rot: 0 }));
         const ys = heads.filter((h) => h.pos).map((h) => h.pos.y);
         const id = Math.random().toString(36).slice(2, 10);
-        p.layouts.push({ id, name: 'Plan from XYZ', items, annotations: [], fixtureSize: 0.5, gridSize: 0.25, snap: false, height: ys.length ? Math.round((ys.reduce((a, b) => a + b, 0) / ys.length) * 10) / 10 : 6, background: null });
+        p.layouts.push({ id, name: 'Plan from XYZ', colour: nextPageColour(), items, annotations: [], fixtureSize: 0.5, gridSize: 0.25, snap: false, height: ys.length ? Math.round((ys.reduce((a, b) => a + b, 0) / ys.length) * 10) / 10 : 6, background: null });
         // Replace an empty starter layout.
         p.layouts = p.layouts.filter((l) => l.id === id || l.items.length || l.annotations.length || l.background);
+        if (p.layouts.length === 1) p.layouts[0].colour = PAGE_COLOURS[0];
         S.layoutId = id;
       }
     });

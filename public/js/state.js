@@ -181,3 +181,34 @@ export const live = {
     emit('live');
   },
 };
+
+// ---- Layout pages (colour-coded) -------------------------------------------------------------
+export const PAGE_COLOURS = ['#3fa7ff', '#ffd60a', '#f72585', '#06d6a0', '#ff9f1c', '#b388ff', '#ef476f', '#90e0ef', '#a7c957', '#ffffff'];
+
+/** A page's colour, falling back to the palette by position for older shows. */
+export function pageColour(l) {
+  if (l?.colour) return l.colour;
+  const i = Math.max(0, S.project?.layouts.indexOf(l) ?? 0);
+  return PAGE_COLOURS[i % PAGE_COLOURS.length];
+}
+
+/** The first palette colour not used by another page. */
+export function nextPageColour() {
+  const used = new Set((S.project?.layouts || []).map(pageColour));
+  return PAGE_COLOURS.find((c) => !used.has(c)) || PAGE_COLOURS[(S.project?.layouts.length || 0) % PAGE_COLOURS.length];
+}
+
+export function makeLayout(name, base = {}) {
+  return {
+    id: Math.random().toString(36).slice(2, 10),
+    name,
+    colour: nextPageColour(),
+    items: [],
+    annotations: [],
+    fixtureSize: base.fixtureSize || 0.5,
+    gridSize: base.gridSize || 0.5,
+    snap: true,
+    height: 6,
+    background: null,
+  };
+}

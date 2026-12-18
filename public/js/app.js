@@ -1,10 +1,11 @@
 // App entry: boot, top bar, layout tabs, keyboard shortcuts, live events and the command log.
 
-import { S, on, emit, layout, reindex, mutate, undo, redo, canUndo, canRedo, clearHistory, setPref, live, saveNow, log, pruneSelection } from './state.js';
+import { S, on, emit, layout, reindex, mutate, undo, redo, canUndo, canRedo, clearHistory, setPref, live, saveNow, log, pruneSelection, makeLayout, pageColour } from './state.js';
 import { api } from './api.js';
 import { initCanvas, render, renderFixtures, renderAnnotations, showLayout, fit, zoomBy } from './canvas.js';
 import { initLeftPanel, initRightPanel, renderPatchList, renderIssues, renderLegend, renderRightPanel, removeSelected } from './panels.js';
 import { importFromFile, importDialog, settingsDialog, exportDialog, patchFileChanged } from './dialogs.js';
+import { initPageRail, renderPageRail, stepPage } from './pages.js';
 import { toast, menu, pickFile, readText, esc, ask, confirmBox } from './ui.js';
 
 const $ = (s) => document.querySelector(s);
@@ -21,23 +22,24 @@ on((what) => {
       renderFixtures(); renderAnnotations(); renderPatchList(); renderRightPanel();
       return;
     case 'live':
-      renderFixtures(); renderPatchList(); renderRightPanel();
+      renderFixtures(); renderPatchList(); renderRightPanel(); renderPageRail();
       return;
     case 'prefs': case 'settings':
       render(); renderPatchList(); renderLegend(); renderTopbar(); renderRightPanel();
       return;
     case 'mode':
       document.body.dataset.mode = S.mode;
-      render(); renderPatchList(); renderLegend(); renderTopbar(); renderRightPanel();
+      render(); renderPatchList(); renderLegend(); renderTopbar(); renderRightPanel(); renderPageRail();
+      requestAnimationFrame(() => showLayout()); // the stage changes width when the rail appears
       return;
     case 'layout': case 'project': case 'import':
       reindex(); pruneSelection();
-      renderTopbar(); showLayout(); renderPatchList(); renderIssues(); renderLegend(); renderRightPanel(); renderEmpty();
+      renderTopbar(); showLayout(); renderPatchList(); renderIssues(); renderLegend(); renderRightPanel(); renderEmpty(); renderPageRail();
       if (what !== 'layout') fit();
       return;
     default: // 'all'
       reindex(); pruneSelection();
-      render(); renderTopbar(); renderPatchList(); renderIssues(); renderLegend(); renderRightPanel(); renderEmpty();
+      render(); renderTopbar(); renderPatchList(); renderIssues(); renderLegend(); renderRightPanel(); renderEmpty(); renderPageRail();
   }
 });
 
@@ -50,7 +52,7 @@ function renderTopbar() {
   // Layout tabs
   const tabs = $('#layoutTabs');
   const cur = layout();
-  tabs.innerHTML = (p?.layouts || []).map((l) => `<button data-layout="${esc(l.id)}" class="${l.id === cur?.id ? 'active' : ''}" title="Double-click to rename">${esc(l.name)}</button>`).join('') +
+  tabs.innerHTML = (p?.layouts || []).map((l) => `<button data-layout="${esc(l.id)}" class="${l.id === cur?.id ? 'active' : ''}" title="Double-click to rename"><i class="tab-dot" style="background:${pageColour(l)}"></i>${esc(l.name)}</button>`).join('') +
     '<button class="add" data-layout="__add" title="New layout">＋</button>';
   // Segments
   document.querySelectorAll('#labelModes button').forEach((b) => b.classList.toggle('active', b.dataset.label === S.prefs.labelMode));
@@ -96,8 +98,8 @@ async function openProject(id) {
   const p = await api.getProject(id);
   p.patch ||= []; p.layouts ||= []; p.sets ||= [];
   for (const l of p.layouts) { l.items ||= []; l.annotations ||= []; l.fixtureSize ||= 0.5; l.gridSize ||= 0.5; }
-  if (!p.layouts.length) p.layouts.push({ id: 'l' + Date.now().toString(36), name: 'Stage plot', items: [], annotations: [], fixtureSize: 0.5, gridSize: 0.5, snap: true, height: 6, background: null });
   S.project = p;
+  if (!p.layouts.length) p.layouts.push(makeLayout('Stage plot'));
   S.layoutId = p.layouts[0].id;
   S.editSel.clear(); S.patchSel.clear();
   clearHistory();
@@ -160,7 +162,7 @@ function wireTopbar() {
       const name = await ask('Layout name (e.g. "FOH truss", "Floor", "LED wall"):', `Layout ${S.project.layouts.length + 1}`, { okLabel: 'Add layout' });
       if (!name) return;
       const cur = layout();
-      const nl = { id: Math.random().toString(36).slice(2, 10), name, items: [], annotations: [], fixtureSize: cur?.fixtureSize || 0.5, gridSize: cur?.gridSize || 0.5, snap: true, height: 6, background: null };
+      const nl = makeLayout(name, cur);
       mutate((p) => { p.layouts.push(nl); });
       S.layoutId = nl.id;
     } else S.layoutId = id;
@@ -222,6 +224,8 @@ function wireKeyboard() {
       case 'f': return fit();
       case '=': case '+': return zoomBy(1.25);
       case '-': case '_': return zoomBy(0.8);
+      case 'pageup': e.preventDefault(); return stepPage(-1);
+      case 'pagedown': e.preventDefault(); return stepPage(1);
     }
     if (S.mode !== 'edit') return;
     switch (k) {
@@ -294,6 +298,7 @@ async function boot() {
   initCanvas($('#plot'));
   initLeftPanel();
   initRightPanel();
+  initPageRail();
   wireTopbar();
   wireKeyboard();
   document.body.dataset.mode = S.mode;

@@ -23,6 +23,7 @@ It runs as a small local server that relays commands to MagicQ over UDP, with a 
 - DMX can be shown as `1-001`, `1.001`, `1/1` or absolute (`513`).
 
 **Operate: select fixtures on MagicQ**
+- **Layout pages:** a rail of large, colour-coded touch buttons switches between layouts in one tap. Long-press (or right-click) a page to rename it, change its colour, move it or delete it, and tap ＋ Page to add one. Each button shows how many of its fixtures are selected on MagicQ. PageUp/PageDown also step through pages, and on phones and portrait tablets the rail becomes a strip above the plot.
 - Tap a fixture to select or deselect it on MagicQ.
 - Drag a box to add fixtures. **Selection order follows the drag direction**, so a right-to-left drag gives a reversed order for fans and FX spread. Alt-drag removes fixtures.
 - Tap a truss to select every head hanging on it, in order along the truss.
@@ -131,6 +132,7 @@ For safety the server **refuses** the remote commands that save or load shows, i
 | Key | Action |
 |---|---|
 | `E` / `O` | Edit / Operate mode |
+| PageUp / PageDown | Previous / next layout page |
 | `L` | Cycle labels (ID → DMX → ID+DMX → Name → Type) |
 | `F`, `+`, `-` | Fit, zoom in, zoom out (also pinch, ⌘/Ctrl-scroll) |
 | `V` `T` `R` `X` | Select, Truss, Area, Text tool |
